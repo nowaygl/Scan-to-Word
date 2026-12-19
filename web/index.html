@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocScan Pro 96 — Quét PDF & Ảnh Sang Word Chuẩn Tỷ Lệ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="logo.png" alt="Logo DocScan Pro 96" class="brand-logo" />
+        <div class="brand-text">
+          <h1>DocScan Pro 96</h1>
+          <span class="badge-offline">OFFLINE • v1.0</span>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- MODE -->
+        <section class="panel-group">
+          <label class="group-title">1. Chế độ quét & chuyển đổi</label>
+          <div class="radio-cards" id="modeGroup">
+            <label class="radio-card active">
+              <input type="radio" name="mode" value="auto" checked />
+              <div>
+                <strong>Tự động thông minh</strong>
+                <span>PDF chữ giữ bố cục gốc; ảnh/scan tự OCR</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="mode" value="ocr" />
+              <div>
+                <strong>Quét OCR Tiếng Việt</strong>
+                <span>Tái tạo chữ, bảng biểu & cỡ chữ theo tỷ lệ</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="mode" value="visual" />
+              <div>
+                <strong>Giữ Ảnh Chuẩn Tỷ Lệ 100%</strong>
+                <span>Làm sạch & đóng gói ảnh nguyên dấu/chữ ký</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- PAPER SIZE -->
+        <section class="panel-group">
+          <label class="group-title" for="paperSize">2. Khổ giấy & Hướng trang</label>
+          <select id="paperSize" class="control">
+            <option value="auto" selected>Tự động theo bản gốc</option>
+            <option value="a4">A4 (210 × 297 mm)</option>
+            <option value="a5">A5 (148 × 210 mm)</option>
+            <option value="a3">A3 (297 × 420 mm)</option>
+            <option value="b5">B5 (176 × 250 mm)</option>
+            <option value="letter">Letter (215.9 × 279.4 mm)</option>
+            <option value="legal">Legal (215.9 × 355.6 mm)</option>
+            <option value="custom">Tùy chỉnh kích thước (mm)</option>
+          </select>
+
+          <div id="customPaperRow" class="two-col hidden">
+            <div>
+              <span class="mini-label">Rộng (mm)</span>
+              <input type="number" id="customW" class="control" value="210" min="50" max="1000" />
+            </div>
+            <div>
+              <span class="mini-label">Cao (mm)</span>
+              <input type="number" id="customH" class="control" value="297" min="50" max="1000" />
+            </div>
+          </div>
+
+          <div class="seg-control" id="orientationGroup">
+            <button type="button" class="seg-btn active" data-value="auto">Tự động</button>
+            <button type="button" class="seg-btn" data-value="portrait">Khổ dọc</button>
+            <button type="button" class="seg-btn" data-value="landscape">Khổ ngang</button>
+          </div>
+        </section>
+
+        <!-- MARGINS -->
+        <section class="panel-group">
+          <label class="group-title" for="marginPreset">3. Căn lề trang Word</label>
+          <select id="marginPreset" class="control">
+            <option value="original" selected>Giữ theo bản gốc</option>
+            <option value="nd30">Chuẩn Nghị định 30 (20-20-30-15 mm)</option>
+            <option value="quandoi">Chuẩn Văn bản Đơn vị (25-20-35-15 mm)</option>
+            <option value="narrow">Lề hẹp (12.7 mm đều)</option>
+            <option value="custom">Tùy chỉnh 4 lề (mm)</option>
+          </select>
+
+          <div id="customMarginGrid" class="four-col hidden">
+            <div><span class="mini-label">Trên</span><input type="number" id="mTop" class="control" value="20" min="5" max="80" /></div>
+            <div><span class="mini-label">Dưới</span><input type="number" id="mBottom" class="control" value="20" min="5" max="80" /></div>
+            <div><span class="mini-label">Trái</span><input type="number" id="mLeft" class="control" value="30" min="5" max="80" /></div>
+            <div><span class="mini-label">Phải</span><input type="number" id="mRight" class="control" value="15" min="5" max="80" /></div>
+          </div>
+        </section>
+
+        <!-- TYPOGRAPHY & OCR -->
+        <section class="panel-group">
+          <label class="group-title">4. Font chữ & Xử lý ảnh</label>
+          <div class="two-col">
+            <div>
+              <span class="mini-label">Font chuẩn</span>
+              <select id="fontFamily" class="control">
+                <option value="Times New Roman" selected>Times New Roman</option>
+                <option value="Arial">Arial</option>
+                <option value="Calibri">Calibri</option>
+                <option value="Tahoma">Tahoma</option>
+              </select>
+            </div>
+            <div>
+              <span class="mini-label">Cỡ chữ</span>
+              <select id="forceFontPt" class="control">
+                <option value="0" selected>Theo tỷ lệ gốc</option>
+                <option value="12">Cố định 12 pt</option>
+                <option value="13">Cố định 13 pt</option>
+                <option value="14">Cố định 14 pt</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="checks">
+            <label class="check-row"><input type="checkbox" id="fixVnFonts" checked /> <span>Tự sửa lỗi font TCVN3 / VNI</span></label>
+            <label class="check-row"><input type="checkbox" id="normalizeFont" /> <span>Đồng bộ toàn bộ về font đã chọn</span></label>
+            <label class="check-row"><input type="checkbox" id="detectTables" checked /> <span>Nhận diện & dựng bảng biểu Word</span></label>
+            <label class="check-row"><input type="checkbox" id="deskew" checked /> <span>Tự động cân thẳng trang bị nghiêng</span></label>
+            <label class="check-row"><input type="checkbox" id="denoise" checked /> <span>Khử nhiễu & tăng nét dấu tiếng Việt</span></label>
+            <label class="check-row"><input type="checkbox" id="mergeOutput" checked /> <span>Gộp nhiều ảnh vào chung 1 tệp Word</span></label>
+          </div>
+        </section>
+      </div>
+
+      <!-- AUTHOR CARD -->
+      <div class="author-card">
+        <div class="author-label">TÁC GIẢ PHẦN MỀM</div>
+        <div class="author-name">Phạm Tiến Đạt</div>
+        <div class="author-unit">Tiểu đoàn 1 - Lữ đoàn 96</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="status-pill" id="ocrStatusPill">
+          <span class="dot"></span>
+          <span id="ocrStatusText">Đang kiểm tra bộ quét Offline...</span>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="folder-picker" title="Thư mục lưu tệp Word xuất ra">
+            <span class="folder-label">Lưu tại:</span>
+            <input type="text" id="outputDir" readonly />
+            <button type="button" id="btnChooseFolder" class="btn-ghost">Đổi thư mục</button>
+          </div>
+          <button type="button" id="btnTheme" class="btn-icon" title="Đổi giao diện Sáng / Tối">☀️</button>
+          <button type="button" id="btnAbout" class="btn-icon" title="Thông tin phần mềm">ℹ️</button>
+        </div>
+      </header>
+
+      <!-- WORKSPACE GRID -->
+      <div class="workspace-grid">
+        <!-- LEFT: FILE QUEUE -->
+        <section class="card queue-card">
+          <div class="card-header">
+            <div>
+              <h2>Danh sách tệp đầu vào</h2>
+              <p class="sub">Hỗ trợ PDF (có chữ hoặc scan) và Ảnh chụp (JPG, PNG, TIFF, BMP, WEBP)</p>
+            </div>
+            <div class="header-btns">
+              <button type="button" id="btnAddFiles" class="btn-primary-sm">+ Chọn tệp</button>
+              <button type="button" id="btnClearFiles" class="btn-ghost-sm">Xóa hết</button>
+            </div>
+          </div>
+
+          <div id="emptyDropzone" class="dropzone">
+            <div class="drop-icon">📄</div>
+            <h3>Chưa có tài liệu nào được chọn</h3>
+            <p>Bấm nút bên dưới để chọn 1 hoặc nhiều tệp PDF / ảnh văn bản</p>
+            <button type="button" id="btnAddFilesBig" class="btn-primary">Chọn PDF hoặc Ảnh từ máy tính</button>
+          </div>
+
+          <ul id="fileList" class="file-list hidden"></ul>
+
+          <div class="output-name-bar">
+            <label for="outputName">Tên tệp Word xuất ra (tùy chọn):</label>
+            <input type="text" id="outputName" class="control" placeholder="Để trống sẽ tự đặt theo tên tệp gốc..." />
+          </div>
+        </section>
+
+        <!-- RIGHT: LIVE PREVIEW & PROGRESS -->
+        <section class="card preview-card">
+          <div class="card-header">
+            <div>
+              <h2>Xem trước bản gốc</h2>
+              <p class="sub" id="previewMeta">Chọn một tệp trong danh sách để xem khổ giấy & chi tiết</p>
+            </div>
+          </div>
+
+          <div class="preview-stage">
+            <div id="previewEmpty" class="preview-empty">
+              <img src="logo.png" alt="DocScan Pro 96" class="watermark-logo" />
+              <p>Bản xem trước trang đầu sẽ hiển thị tại đây</p>
+            </div>
+            <img id="previewImg" class="preview-img hidden" alt="Xem trước trang tài liệu" />
+          </div>
+
+          <!-- PROGRESS & ACTION -->
+          <div class="action-box">
+            <div class="progress-wrap">
+              <div class="progress-head">
+                <span id="progressMsg">Sẵn sàng quét & chuyển đổi</span>
+                <strong id="progressPct">0%</strong>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+
+            <button type="button" id="btnConvert" class="btn-convert">
+              BẮT ĐẦU QUÉT & XUẤT FILE WORD (.DOCX)
+            </button>
+
+            <div id="resultBox" class="result-box hidden">
+              <div class="result-title">✅ Xuất tệp Word thành công!</div>
+              <div id="resultFiles" class="result-files"></div>
+              <div class="result-actions">
+                <button type="button" id="btnOpenDocx" class="btn-success">Mở file Word ngay</button>
+                <button type="button" id="btnOpenFolder" class="btn-ghost">Mở thư mục lưu</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ABOUT MODAL -->
+  <div id="aboutModal" class="modal hidden">
+    <div class="modal-card">
+      <img src="logo.png" alt="Logo" class="modal-logo" />
+      <h2>DocScan Pro 96</h2>
+      <p class="modal-sub">Phần mềm Quét & Chuyển Đổi PDF / Ảnh Sang Word Chuẩn Tỷ Lệ (100% Offline)</p>
+      <div class="modal-info">
+        <div><strong>Tác giả:</strong> Phạm Tiến Đạt</div>
+        <div><strong>Đơn vị:</strong> Tiểu đoàn 1 - Lữ đoàn 96</div>
+        <div><strong>Phiên bản:</strong> 1.0.0 — Hoạt động độc lập không cần Internet</div>
+      </div>
+      <p class="modal-sig">Phạm Tiến Đạt From Nam Định With Love</p>
+      <button type="button" id="btnCloseAbout" class="btn-primary-sm">Đóng</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
