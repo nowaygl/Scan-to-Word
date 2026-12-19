@@ -1,0 +1,67 @@
+name: Build DocScan Pro 96 (Windows EXE + Setup)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Auto-organize flattened files if uploaded via GitHub Web UI
+        run: |
+          New-Item -ItemType Directory -Force -Path web, assets, core | Out-Null
+          foreach ($f in @("index.html", "style.css", "app.js")) { if (Test-Path $f) { Move-Item -Force $f "web/$f" } }
+          foreach ($f in @("logo.png", "app_icon.ico")) { if (Test-Path $f) { Move-Item -Force $f "assets/$f" } }
+          if ((Test-Path "assets/logo.png") -and (-not (Test-Path "web/logo.png"))) { Copy-Item "assets/logo.png" "web/logo.png" }
+          foreach ($f in @("__init__.py", "paper_presets.py", "font_fixer.py", "image_preprocessor.py", "ocr_engine.py", "docx_builder.py", "converter.py")) { if (Test-Path $f) { Move-Item -Force $f "core/$f" } }
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip; pip install -r requirements.txt
+
+      - name: Install Tesseract OCR & Vietnamese traineddata for 100% Offline Bundle
+        run: |
+          choco install tesseract --yes --no-progress
+          $tessSrc = "C:\Program Files\Tesseract-OCR"
+          New-Item -ItemType Directory -Force -Path "tesseract\tessdata" | Out-Null
+          Copy-Item "$tessSrc\*.exe" "tesseract\" -Force
+          Copy-Item "$tessSrc\*.dll" "tesseract\" -Force
+          if (Test-Path "$tessSrc\tessdata\eng.traineddata") { Copy-Item "$tessSrc\tessdata\eng.traineddata" "tesseract\tessdata\" -Force }
+          Invoke-WebRequest -Uri "https://github.com/tesseract-ocr/tessdata_fast/raw/main/vie.traineddata" -OutFile "tesseract\tessdata\vie.traineddata"
+          if (-not (Test-Path "tesseract\tessdata\eng.traineddata")) { Invoke-WebRequest -Uri "https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.traineddata" -OutFile "tesseract\tessdata\eng.traineddata" }
+
+      - name: Build Portable One-File EXE
+        run: pyinstaller --noconfirm --clean --windowed --onefile --name "DocScanPro96_Portable" --icon "assets\app_icon.ico" --add-data "web;web" --add-data "assets;assets" --add-data "tesseract;tesseract" --hidden-import "fitz" --hidden-import "pdf2docx" --hidden-import "docx" --hidden-import "cv2" --hidden-import "pytesseract" app.py
+
+      - name: Build Folder Distribution for Setup Installer
+        run: pyinstaller --noconfirm --clean --windowed --onedir --name "DocScanPro96" --icon "assets\app_icon.ico" --add-data "web;web" --add-data "assets;assets" --add-data "tesseract;tesseract" --hidden-import "fitz" --hidden-import "pdf2docx" --hidden-import "docx" --hidden-import "cv2" --hidden-import "pytesseract" app.py
+
+      - name: Build Windows Setup.exe with Inno Setup
+        run: iscc installer.iss
+
+      - name: Publish EXE and Setup.exe to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: DocScan Pro 96 v1.0.${{ github.run_number }}
+          body: "Bản phát hành tự động DocScan Pro 96 (100% Offline, tích hợp sẵn Tesseract OCR Tiếng Việt). Tác giả: Phạm Tiến Đạt - Tiểu đoàn 1 - Lữ đoàn 96."
+          fail_on_unmatched_files: true
+          files: |
+            dist/DocScanPro96_Portable.exe
+            release_output/DocScanPro96_Setup.exe
