@@ -14,7 +14,7 @@
         <img src="logo.png" alt="Logo DocScan Pro 96" class="brand-logo" />
         <div class="brand-text">
           <h1>DocScan Pro 96</h1>
-          <span class="badge-offline">OFFLINE • v1.0</span>
+          <span class="badge-offline">OFFLINE • v1.1</span>
         </div>
       </div>
 
@@ -101,7 +101,7 @@
         <!-- TYPOGRAPHY & OCR -->
         <section class="panel-group">
           <label class="group-title">4. Font chữ & Xử lý ảnh</label>
-          <div class="two-col">
+          <div class="font-col">
             <div>
               <span class="mini-label">Font chuẩn</span>
               <select id="fontFamily" class="control">
@@ -164,11 +164,11 @@
       <!-- WORKSPACE GRID -->
       <div class="workspace-grid">
         <!-- LEFT: FILE QUEUE -->
-        <section class="card queue-card">
+        <section class="card queue-card" id="dropTargetArea">
           <div class="card-header">
             <div>
               <h2>Danh sách tệp đầu vào</h2>
-              <p class="sub">Hỗ trợ PDF (có chữ hoặc scan) và Ảnh chụp (JPG, PNG, TIFF, BMP, WEBP)</p>
+              <p class="sub">Kéo thả hoặc chọn PDF (chữ/scan) và Ảnh (JPG, PNG, TIFF, BMP, WEBP)</p>
             </div>
             <div class="header-btns">
               <button type="button" id="btnAddFiles" class="btn-primary-sm">+ Chọn tệp</button>
@@ -176,10 +176,18 @@
             </div>
           </div>
 
+          <input
+            type="file"
+            id="fallbackFileInput"
+            class="hidden"
+            multiple
+            accept=".pdf,.png,.jpg,.jpeg,.bmp,.tif,.tiff,.webp"
+          />
+
           <div id="emptyDropzone" class="dropzone">
             <div class="drop-icon">📄</div>
-            <h3>Chưa có tài liệu nào được chọn</h3>
-            <p>Bấm nút bên dưới để chọn 1 hoặc nhiều tệp PDF / ảnh văn bản</p>
+            <h3>Kéo thả tệp PDF / Ảnh vào đây</h3>
+            <p>Hoặc bấm nút bên dưới để chọn 1 hoặc nhiều tệp từ máy tính</p>
             <button type="button" id="btnAddFilesBig" class="btn-primary">Chọn PDF hoặc Ảnh từ máy tính</button>
           </div>
 
@@ -247,7 +255,7 @@
       <div class="modal-info">
         <div><strong>Tác giả:</strong> Phạm Tiến Đạt</div>
         <div><strong>Đơn vị:</strong> Tiểu đoàn 1 - Lữ đoàn 96</div>
-        <div><strong>Phiên bản:</strong> 1.0.0 — Hoạt động độc lập không cần Internet</div>
+        <div><strong>Phiên bản:</strong> 1.1.0 — Hoạt động độc lập không cần Internet</div>
       </div>
       <p class="modal-sig">Phạm Tiến Đạt From Nam Định With Love</p>
       <button type="button" id="btnCloseAbout" class="btn-primary-sm">Đóng</button>

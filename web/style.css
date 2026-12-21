@@ -47,7 +47,7 @@ body {
 
 .app-shell {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 318px 1fr;
   height: 100vh;
 }
 
@@ -171,6 +171,7 @@ body {
 .control:focus { border-color: var(--accent); }
 
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.font-col { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 8px; }
 .four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .mini-label { display: block; font-size: 10.5px; color: #9db2d2; margin-bottom: 3px; }
 
@@ -313,10 +314,11 @@ body {
   border-radius: 7px;
   cursor: pointer;
   font-weight: 600;
+  white-space: nowrap;
   transition: all 0.15s;
 }
-.btn-ghost { padding: 5px 10px; font-size: 12px; white-space: nowrap; }
-.btn-ghost-sm { padding: 6px 10px; font-size: 12px; }
+.btn-ghost { padding: 5px 10px; font-size: 12px; }
+.btn-ghost-sm { padding: 6px 11px; font-size: 12px; }
 .btn-icon { width: 34px; height: 34px; display: grid; place-items: center; font-size: 15px; }
 .btn-ghost:hover, .btn-ghost-sm:hover, .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
 
@@ -326,6 +328,7 @@ body {
   color: #fff;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   transition: transform 0.1s, opacity 0.15s;
 }
 .btn-primary {
@@ -363,6 +366,12 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.queue-card.drag-over {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
 }
 
 .card-header {
@@ -376,7 +385,7 @@ body {
 
 .card-header h2 { font-size: 15px; font-weight: 700; }
 .card-header .sub { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
-.header-btns { display: flex; gap: 6px; }
+.header-btns { display: flex; gap: 6px; flex-shrink: 0; }
 
 .dropzone {
   flex: 1;
@@ -391,6 +400,11 @@ body {
   padding: 24px;
   gap: 10px;
   background: var(--bg-elev);
+  transition: border-color 0.15s, background 0.15s;
+}
+.queue-card.drag-over .dropzone {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
 }
 .drop-icon { font-size: 42px; }
 .dropzone h3 { font-size: 15px; }

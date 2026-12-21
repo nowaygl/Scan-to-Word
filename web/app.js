@@ -6,6 +6,7 @@
     outputDir: "",
     lastOutputs: [],
     pollTimer: null,
+    nativeDropAt: 0,
   };
 
   const $ = (id) => document.getElementById(id);
@@ -13,6 +14,24 @@
   function getAPI() {
     return window.pywebview && window.pywebview.api ? window.pywebview.api : null;
   }
+
+  function appendInspectedItems(items) {
+    if (!items || !items.length) return;
+    const existing = new Set(state.files.map((x) => x.path));
+    items.forEach((item) => {
+      if (item && item.path && !existing.has(item.path)) {
+        state.files.push(item);
+        existing.add(item.path);
+      }
+    });
+    renderFileList();
+  }
+
+  // Called directly from Python native PyWebView drag-and-drop hook
+  window.__onNativeFilesDropped = (items) => {
+    state.nativeDropAt = Date.now();
+    appendInspectedItems(items);
+  };
 
   async function initApp() {
     const api = getAPI();
@@ -138,25 +157,66 @@
     renderFileList();
   }
 
+  function readFileAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({ name: file.name, data_b64: reader.result });
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadBrowserFiles(fileList) {
+    const api = getAPI();
+    if (!api || !fileList || !fileList.length) return;
+    $("progressMsg").textContent = `Đang nạp ${fileList.length} tệp...`;
+    try {
+      const payload = [];
+      for (let i = 0; i < fileList.length; i++) {
+        payload.push(await readFileAsDataURL(fileList[i]));
+      }
+      const res = await api.save_uploaded_files(payload);
+      if (res && res.items) {
+        appendInspectedItems(res.items);
+      }
+      $("progressMsg").textContent = "Sẵn sàng quét & chuyển đổi";
+    } catch (err) {
+      $("progressMsg").textContent = "Không thể đọc tệp vừa chọn.";
+    }
+  }
+
   async function addFiles() {
     const api = getAPI();
-    if (!api) return;
-    const picked = await api.pick_files();
-    if (!picked || !picked.length) return;
-    const existing = new Set(state.files.map((x) => x.path));
-    picked.forEach((item) => {
-      if (!existing.has(item.path)) state.files.push(item);
-    });
-    renderFileList();
+    if (!api) {
+      $("fallbackFileInput").click();
+      return;
+    }
+    try {
+      const res = await api.pick_files();
+      if (res && res.ok) {
+        appendInspectedItems(res.items || []);
+        return;
+      }
+      // Fallback to native HTML5 file picker if pywebview dialog ever errors
+      $("fallbackFileInput").click();
+    } catch (err) {
+      $("fallbackFileInput").click();
+    }
   }
 
   async function chooseFolder() {
     const api = getAPI();
     if (!api) return;
-    const folder = await api.pick_output_folder();
-    if (folder) {
-      state.outputDir = folder;
-      $("outputDir").value = folder;
+    try {
+      const res = await api.pick_output_folder();
+      if (res && res.ok && res.folder) {
+        state.outputDir = res.folder;
+        $("outputDir").value = res.folder;
+      } else if (res && !res.ok && res.error) {
+        alert("Không mở được hộp thoại chọn thư mục: " + res.error);
+      }
+    } catch (err) {
+      alert("Lỗi chọn thư mục: " + err);
     }
   }
 
@@ -189,7 +249,7 @@
     const api = getAPI();
     if (!api) return;
     if (state.files.length === 0) {
-      alert("Bạn hãy chọn ít nhất một tệp PDF hoặc ảnh văn bản trước nhé!");
+      alert("Bạn hãy chọn hoặc kéo thả ít nhất một tệp PDF hoặc ảnh văn bản trước nhé!");
       return;
     }
 
@@ -237,6 +297,51 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
+
+  // Drag & Drop handlers on the whole window & queue card
+  const dropArea = $("dropTargetArea");
+  let dragDepth = 0;
+
+  window.addEventListener("dragenter", (e) => {
+    e.preventDefault();
+    dragDepth++;
+    if (dropArea) dropArea.classList.add("drag-over");
+  });
+
+  window.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+  });
+
+  window.addEventListener("dragleave", (e) => {
+    e.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0 && dropArea) dropArea.classList.remove("drag-over");
+  });
+
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    if (dropArea) dropArea.classList.remove("drag-over");
+
+    const droppedFiles = e.dataTransfer ? Array.from(e.dataTransfer.files || []) : [];
+    if (!droppedFiles.length) return;
+
+    // Give PyWebView native drop hook 140ms to handle full paths directly;
+    // if it didn't fire, fall back to HTML5 FileReader upload seamlessly.
+    const beforeTs = state.nativeDropAt;
+    setTimeout(() => {
+      if (state.nativeDropAt > beforeTs) return;
+      uploadBrowserFiles(droppedFiles);
+    }, 140);
+  });
+
+  // Fallback <input type="file"> handler
+  $("fallbackFileInput").addEventListener("change", (e) => {
+    const list = e.target.files ? Array.from(e.target.files) : [];
+    if (list.length) uploadBrowserFiles(list);
+    e.target.value = "";
+  });
 
   // Bind UI controls
   document.querySelectorAll('#modeGroup .radio-card').forEach((card) => {
